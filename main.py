@@ -11,30 +11,28 @@ class Database:
     self.conn = sqlite3.connect("sapulsa.sqlite")
     self.cursor = self.conn.cursor()
 
-    self.cursor.execute("DROP TABLE IF EXISTS detail_transaksi;")
-    self.cursor.execute("DROP TABLE IF EXISTS transaksi;")
-    self.cursor.execute("DROP TABLE IF EXISTS paket;")
-    self.cursor.execute("DROP TABLE IF EXISTS operator;")
-    self.cursor.execute("DROP TABLE IF EXISTS kasir;")
-    self.cursor.execute("DROP TABLE IF EXISTS pelanggan;")
+  def __close_conn(self):
+    self.conn.commit()
+    self.conn.close()
 
-    self.cursor.execute("""CREATE TABLE pelanggan (
+  def create_tables(self):
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS pelanggan (
     id_pelanggan INTEGER PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL,
     nama_pelanggan TEXT NOT NULL,
     no_hp TEXT NOT NULL,
     alamat TEXT)""")
 
-    self.cursor.execute("""CREATE TABLE kasir (
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS kasir (
     id_kasir INTEGER PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL,
     nama_kasir TEXT NOT NULL,
     username TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL)""")
 
-    self.cursor.execute("""CREATE TABLE operator (
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS operator (
     id_operator INTEGER PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL,
     nama_operator TEXT NOT NULL)""")
 
-    self.cursor.execute("""CREATE TABLE paket (
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS paket (
     id_paket INTEGER PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL,
     id_operator INTEGER NOT NULL,
     nama_paket TEXT NOT NULL,
@@ -43,7 +41,7 @@ class Database:
     harga_jual INTEGER NOT NULL,
     FOREIGN KEY (id_operator) REFERENCES operator(id_operator))""")
 
-    self.cursor.execute("""CREATE TABLE transaksi (
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS transaksi (
     id_transaksi TEXT PRIMARY KEY NOT NULL,
     tanggal TEXT NOT NULL,
     id_pelanggan INTEGER NOT NULL,
@@ -54,7 +52,7 @@ class Database:
     FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan),
     FOREIGN KEY (id_kasir) REFERENCES kasir(id_kasir))""")
 
-    self.cursor.execute("""CREATE TABLE detail_transaksi (
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS detail_transaksi (
     id_detail INTEGER PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL,
     id_transaksi TEXT NOT NULL,
     id_paket INTEGER NOT NULL,
@@ -65,8 +63,7 @@ class Database:
     FOREIGN KEY (id_transaksi) REFERENCES transaksi(id_transaksi),
     FOREIGN KEY (id_paket) REFERENCES paket(id_paket))""")
 
-    self.conn.commit()
-    self.conn.close()
+    self.__close_conn()
 
 
 # Subclass QMainWindow to customize your application's main window
@@ -87,6 +84,8 @@ if __name__ == "__main__":
 
   db = Database()
   window = MainWindow()
+
+  db.create_tables()
   
   window.show()
   app.exec()
