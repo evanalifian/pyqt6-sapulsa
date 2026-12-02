@@ -1,0 +1,104 @@
+@startuml SaPulsa_ERD
+
+' ---------- Tampilan ----------
+hide circle
+hide empty methods
+skinparam backgroundColor #FAFBFC
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 13
+skinparam ArrowColor #546E7A
+skinparam ArrowFontColor #37474F
+skinparam ArrowFontSize 12
+skinparam ArrowThickness 1.5
+skinparam nodesep 70
+skinparam ranksep 80
+
+skinparam entity {
+  FontColor #212121
+  BorderThickness 1.5
+  BackgroundColor<<master>> #E3F2FD
+  BorderColor<<master>> #1E88E5
+  BackgroundColor<<produk>> #FFF3E0
+  BorderColor<<produk>> #FB8C00
+  BackgroundColor<<transaksi>> #E8F5E9
+  BorderColor<<transaksi>> #43A047
+  BackgroundColor<<detail>> #F3E5F5
+  BorderColor<<detail>> #8E24AA
+}
+
+title <size:20><b>ERD SaPulsa</b></size>\n<size:13><color:#607D8B>Aplikasi Penjualan Pulsa</color></size>\n
+
+' ---------- Entitas ----------
+entity "<b>pelanggan</b>" as pelanggan <<master>> {
+  <&key> <b>id_pelanggan</b> : INTEGER
+  --
+  nama_pelanggan : TEXT
+  no_hp : TEXT
+  alamat : TEXT <color:#9E9E9E>(opsional)</color>
+}
+
+entity "<b>kasir</b>" as kasir <<master>> {
+  <&key> <b>id_kasir</b> : INTEGER
+  --
+  nama_kasir : TEXT
+  username : TEXT <color:#9E9E9E>(unique)</color>
+  password : TEXT
+}
+
+entity "<b>operator</b>" as operator <<produk>> {
+  <&key> <b>id_operator</b> : INTEGER
+  --
+  nama_operator : TEXT
+}
+
+entity "<b>paket</b>" as paket <<produk>> {
+  <&key> <b>id_paket</b> : INTEGER
+  --
+  <&link-intact> id_operator : INTEGER
+  nama_paket : TEXT
+  jenis : TEXT
+  harga_beli : INTEGER
+  harga_jual : INTEGER
+}
+
+entity "<b>transaksi</b>" as transaksi <<transaksi>> {
+  <&key> <b>id_transaksi</b> : TEXT
+  --
+  tanggal : TEXT
+  <&link-intact> id_pelanggan : INTEGER
+  <&link-intact> id_kasir : INTEGER
+  total_bayar : INTEGER
+  metode_bayar : TEXT
+  status : TEXT
+}
+
+entity "<b>detail_transaksi</b>" as detail_transaksi <<detail>> {
+  <&key> <b>id_detail</b> : INTEGER
+  --
+  <&link-intact> id_transaksi : TEXT
+  <&link-intact> id_paket : INTEGER
+  no_tujuan : TEXT
+  jumlah : INTEGER
+  harga_satuan : INTEGER
+  subtotal : INTEGER
+}
+
+' ---------- Relasi ----------
+operator  ||--o{ paket            : menyediakan
+pelanggan ||--o{ transaksi        : melakukan
+kasir     ||--o{ transaksi        : melayani
+transaksi ||--|{ detail_transaksi : memiliki
+paket     ||--o{ detail_transaksi : dibeli pada
+
+' ---------- Keterangan ----------
+legend right
+  <&key> Primary Key     <&link-intact> Foreign Key
+  <back:#E3F2FD>   </back> Data master
+  <back:#FFF3E0>   </back> Produk
+  <back:#E8F5E9>   </back> Transaksi
+  <back:#F3E5F5>   </back> Detail transaksi
+endlegend
+
+@enduml
