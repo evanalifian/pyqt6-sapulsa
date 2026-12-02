@@ -1,14 +1,16 @@
 Pages on SaPulsa
 
 Paket pulsa:
-List paket pulsa
-Tambah pulsa
-Edit pulsa
-Hapus pulsa (Popup/Dialoguet)
+1. List paket pulsa
+2. Tambah pulsa
+3. Edit pulsa
+4. Hapus pulsa (Popup/Dialoguet)
+
 User:
-List user
-Tambah user
+1. List user
+2. Tambah user
+
 Transaksi:
-Pilih paket pulsa
-Pembayaran transaksi
-Riwayat transaksi
+1. Pilih paket pulsa
+2. Pembayaran transaksi
+3. Riwayat transaksi
